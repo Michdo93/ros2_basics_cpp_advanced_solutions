@@ -1,104 +1,76 @@
 
-#include <string>
 #include <memory>
+#include <string>
 
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
 
+// For being able to use 3s values for example
 using namespace std::chrono_literals;
 
-/* For this example, we will be creating three talkers publishing the topics A, B, C at different
- * rates. The messages are handled by a wait-set loop which handles topics A and B together on a
- * using topic B as trigger condition. Topic C is handled independently using the topic C
- * itself as a trigger condition. */
-
-class Talker : public rclcpp::Node
-{
-public:
-  Talker(
-    const std::string & node_name,
-    const std::string & topic_name,
-    const std::string & message_data,
-    std::chrono::nanoseconds period)
-  : Node(node_name)
-  {
-    publisher_ = this->create_publisher<std_msgs::msg::String>(topic_name, 10);
-    auto timer_callback =
-      [this, message_data]() -> void {
-        std_msgs::msg::String message;
-        message.data = message_data;
-        RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
-        this->publisher_->publish(message);
-      };
-    timer_ = this->create_wall_timer(period, timer_callback);
-  }
-
-private:
-  rclcpp::TimerBase::SharedPtr timer_;
-  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
-};
-
-int32_t main(const int32_t argc, char ** const argv)
-{
+int32_t main(const int32_t argc, char **const argv) {
   rclcpp::init(argc, argv);
 
   auto node = std::make_shared<rclcpp::Node>("wait_set_listener");
-  auto do_nothing = [](std_msgs::msg::String::UniquePtr) {assert(false);};
+  auto do_nothing = [](std_msgs::msg::String::UniquePtr) { assert(false); };
 
-  auto sub1 = node->create_subscription<std_msgs::msg::String>("topicA", 10, do_nothing);
-  auto sub2 = node->create_subscription<std_msgs::msg::String>("topicB", 10, do_nothing);
-  auto sub3 = node->create_subscription<std_msgs::msg::String>("topicC", 10, do_nothing);
+  auto sub1 = node->create_subscription<std_msgs::msg::String>(
+      "/reached_goal/box_bot_1", 1, do_nothing);
+  auto sub2 = node->create_subscription<std_msgs::msg::String>(
+      "/reached_goal/box_bot_2", 1, do_nothing);
+  auto sub3 = node->create_subscription<std_msgs::msg::String>(
+      "/reached_goal/box_bot_3", 1, do_nothing);
 
-  rclcpp::WaitSet wait_set({{sub1}, {sub2}, {sub3}});
+  // Minimum 2 {} {} to avoid problems in declaration.
+  rclcpp::WaitSet wait_set({}, {});
 
-  // Create three talkers publishing in topics A, B, and C with different publishing rates
-  auto talkerA = std::make_shared<Talker>("TalkerA", "topicA", "A", 1500ms);
-  auto talkerB = std::make_shared<Talker>("TalkerB", "topicB", "B", 2000ms);
-  auto talkerC = std::make_shared<Talker>("TalkerC", "topicC", "C", 3000ms);
-
-  // Create an executor to spin the talkers in a separate thread
-  rclcpp::executors::SingleThreadedExecutor exec;
-  exec.add_node(talkerA);
-  exec.add_node(talkerB);
-  exec.add_node(talkerC);
-  auto publisher_thread = std::thread([&exec]() {exec.spin();});
+  wait_set.add_subscription(sub1);
+  wait_set.add_subscription(sub2);
+  wait_set.add_subscription(sub3);
 
   while (rclcpp::ok()) {
     const auto wait_result = wait_set.wait(3s);
     if (wait_result.kind() == rclcpp::WaitResultKind::Ready) {
-      bool sub2_has_data = wait_result.get_wait_set().get_rcl_wait_set().subscriptions[1U];
-      bool sub3_has_data = wait_result.get_wait_set().get_rcl_wait_set().subscriptions[2U];
+      bool sub1_has_data =
+          wait_result.get_wait_set().get_rcl_wait_set().subscriptions[0U];
+      bool sub2_has_data =
+          wait_result.get_wait_set().get_rcl_wait_set().subscriptions[1U];
+      bool sub3_has_data =
+          wait_result.get_wait_set().get_rcl_wait_set().subscriptions[2U];
 
-      // topic A and B handling
-      // Note only topic B is used as a trigger condition
-      if (sub2_has_data) {
-        std_msgs::msg::String msg1;
-        std_msgs::msg::String msg2;
+      if (sub1_has_data) {
+        std_msgs::msg::String topic_msg;
         rclcpp::MessageInfo msg_info;
         std::string handled_data;
 
-        if (sub2->take(msg2, msg_info)) {
-          // since topic A is published at a faster rate we expect to take multiple messages
-          while (sub1->take(msg1, msg_info)) {
-            handled_data.append(msg1.data);
-          }
-          handled_data.append(msg2.data);
-          RCLCPP_INFO(node->get_logger(), "I heard: '%s'", handled_data.c_str());
-        } else {
-          RCLCPP_ERROR(node->get_logger(), "An invalid message from topic B was received.");
-        }
+        sub1->take(topic_msg, msg_info);
+        RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
+                    topic_msg.data.c_str());
+        handled_data.append(topic_msg.data);
       }
 
-      // topic C handling
-      if (sub3_has_data) {
-        std_msgs::msg::String msg;
+      if (sub2_has_data) {
+        std_msgs::msg::String topic_msg;
         rclcpp::MessageInfo msg_info;
-        if (sub3->take(msg, msg_info)) {
-          RCLCPP_INFO(node->get_logger(), "I heard: '%s'", msg.data.c_str());
-        } else {
-          RCLCPP_ERROR(node->get_logger(), "An invalid message from topic C was received.");
-        }
+        std::string handled_data;
+
+        sub2->take(topic_msg, msg_info);
+        RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
+                    topic_msg.data.c_str());
+        handled_data.append(topic_msg.data);
       }
+
+      if (sub3_has_data) {
+        std_msgs::msg::String topic_msg;
+        rclcpp::MessageInfo msg_info;
+        std::string handled_data;
+
+        sub3->take(topic_msg, msg_info);
+        RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
+                    topic_msg.data.c_str());
+        handled_data.append(topic_msg.data);
+      }
+
     } else if (wait_result.kind() == rclcpp::WaitResultKind::Timeout) {
       if (rclcpp::ok()) {
         RCLCPP_ERROR(node->get_logger(), "Wait-set failed with timeout");
@@ -107,6 +79,5 @@ int32_t main(const int32_t argc, char ** const argv)
   }
 
   rclcpp::shutdown();
-  publisher_thread.join();
   return 0;
 }
