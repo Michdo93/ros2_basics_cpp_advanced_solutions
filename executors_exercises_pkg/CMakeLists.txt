@@ -67,9 +67,6 @@ ament_target_dependencies(executor_example_5_mutualyexclusive_node rclcpp)
 add_executable(executor_example_5_mutualyexclusive_multiple_node src/executor_example_5_mutualyexclusive_multiple.cpp)
 ament_target_dependencies(executor_example_5_mutualyexclusive_multiple_node rclcpp)
 
-add_executable(wait_set_template_node src/wait_set_template.cpp)
-ament_target_dependencies(wait_set_template_node rclcpp)
-
 # Box Bot Manager
 add_executable(box_bot_manager_node src/box_bot_manager.cpp)
 ament_target_dependencies(box_bot_manager_node rclcpp nav_msgs geometry_msgs)
@@ -97,7 +94,6 @@ install(TARGETS
    executor_example_5_reentrant_node
    executor_example_5_mutualyexclusive_node
    executor_example_5_mutualyexclusive_multiple_node
-   wait_set_template_node
    box_bot_manager_node
    wait_for_box_bots_arrive_node
    wait_for_box_bots_arrive_static_node
