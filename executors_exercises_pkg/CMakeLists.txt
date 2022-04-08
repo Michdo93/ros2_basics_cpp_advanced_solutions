@@ -19,6 +19,8 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+
 
 
 if(BUILD_TESTING)
@@ -44,11 +46,48 @@ ament_target_dependencies(executor_example_2_node rclcpp nav_msgs)
 add_executable(executor_example_3_node src/executor_example_3.cpp)
 ament_target_dependencies(executor_example_3_node rclcpp nav_msgs)
 
+add_executable(executor_example_3_static_node src/executor_example_3_static.cpp)
+ament_target_dependencies(executor_example_3_static_node rclcpp nav_msgs)
+
+add_executable(executor_example_4_node src/executor_example_4.cpp)
+ament_target_dependencies(executor_example_4_node rclcpp nav_msgs)
+
+add_executable(executor_example_4_singlethreaded_node src/executor_example_4_singlethreaded.cpp)
+ament_target_dependencies(executor_example_4_singlethreaded_node rclcpp nav_msgs)
+
+add_executable(executor_example_5_node src/executor_example_5.cpp)
+ament_target_dependencies(executor_example_5_node rclcpp)
+
+add_executable(executor_example_5_reentrant_node src/executor_example_5_reentrant.cpp)
+ament_target_dependencies(executor_example_5_reentrant_node rclcpp)
+
+add_executable(executor_example_5_mutualyexclusive_node src/executor_example_5_mutualyexclusive.cpp)
+ament_target_dependencies(executor_example_5_mutualyexclusive_node rclcpp)
+
+add_executable(executor_example_5_mutualyexclusive_multiple_node src/executor_example_5_mutualyexclusive_multiple.cpp)
+ament_target_dependencies(executor_example_5_mutualyexclusive_multiple_node rclcpp)
+
+add_executable(wait_set_template_node src/wait_set_template.cpp)
+ament_target_dependencies(wait_set_template_node rclcpp)
+
+# Box Bot Manager
+add_executable(box_bot_manager_node src/box_bot_manager.cpp)
+ament_target_dependencies(box_bot_manager_node rclcpp nav_msgs geometry_msgs)
+
 # Install
 install(TARGETS
    executor_example_1_node
    executor_example_2_node
    executor_example_3_node
+   executor_example_3_static_node
+   executor_example_4_node
+   executor_example_4_singlethreaded_node
+   executor_example_5_node
+   executor_example_5_reentrant_node
+   executor_example_5_mutualyexclusive_node
+   executor_example_5_mutualyexclusive_multiple_node
+   wait_set_template_node
+   box_bot_manager_node
    DESTINATION lib/${PROJECT_NAME}
  )
 

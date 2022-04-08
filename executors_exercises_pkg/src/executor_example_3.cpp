@@ -53,8 +53,6 @@ int main(int argc, char *argv[]) {
   std::shared_ptr<SlowTimer> slow_timer_node =
       std::make_shared<SlowTimer>(sleep_time);
 
-  rclcpp::Node::make_shared("executor_example_1_node");
-
   // This is the same as a print in ROS
   RCLCPP_INFO(odom_subs_node->get_logger(), "odom_subs_node INFO...");
   RCLCPP_INFO(slow_timer_node->get_logger(), "slow_timer_node INFO...");
@@ -63,7 +61,7 @@ int main(int argc, char *argv[]) {
   //   rclcpp::spin(node);
 
   // Same code but in steps
-  rclcpp::executors::SingleThreadedExecutor executor;
+  rclcpp::executors::StaticSingleThreadedExecutor executor;
   executor.add_node(odom_subs_node);
   executor.add_node(slow_timer_node);
   executor.spin();

@@ -28,8 +28,6 @@ int main(int argc, char *argv[]) {
   std::shared_ptr<OdomSubscriber> node =
       std::make_shared<OdomSubscriber>("/box_bot_1/odom");
 
-  rclcpp::Node::make_shared("executor_example_1_node");
-
   // This is the same as a print in ROS
   RCLCPP_INFO(node->get_logger(), "Bacon pancakes, makin bacon pancakes");
 
