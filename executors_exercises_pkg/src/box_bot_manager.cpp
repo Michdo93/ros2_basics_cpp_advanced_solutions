@@ -3,6 +3,7 @@
 #include <geometry_msgs/msg/point.h>
 #include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <unistd.h>
 
 // For the parameters Templates of seconds or ms
@@ -63,30 +64,60 @@ public:
     timer_ = this->create_wall_timer(
         500ms, std::bind(&BoxBotManager::timer_callback, this),
         timer_callback_group_);
+
+    // Publishers
+    publisher1_ = this->create_publisher<std_msgs::msg::String>(
+        "/reached_goal/box_bot_1", 1);
+    publisher2_ = this->create_publisher<std_msgs::msg::String>(
+        "/reached_goal/box_bot_2", 1);
+    publisher3_ = this->create_publisher<std_msgs::msg::String>(
+        "/reached_goal/box_bot_3", 1);
   }
 
 private:
   void topic1_callback(const nav_msgs::msg::Odometry::SharedPtr msg) {
-    // RCLCPP_INFO(this->get_logger(), "Odometry=['%f','%f','%f']",
-    //             msg->pose.pose.position.x, msg->pose.pose.position.y,
-    //             msg->pose.pose.position.z);
-    check_reached_goal(this->goal1_, msg->pose.pose.position, "box_bot1");
+    this->box_bot_1_reached_goal =
+        check_reached_goal(this->goal1_, msg->pose.pose.position, "box_bot1");
   }
   void topic2_callback(const nav_msgs::msg::Odometry::SharedPtr msg) {
-    // RCLCPP_INFO(this->get_logger(), "Odometry=['%f','%f','%f']",
-    //             msg->pose.pose.position.x, msg->pose.pose.position.y,
-    //             msg->pose.pose.position.z);
-    check_reached_goal(this->goal2_, msg->pose.pose.position, "box_bot2");
+    this->box_bot_2_reached_goal =
+        check_reached_goal(this->goal2_, msg->pose.pose.position, "box_bot2");
   }
   void topic3_callback(const nav_msgs::msg::Odometry::SharedPtr msg) {
-    // RCLCPP_INFO(this->get_logger(), "Odometry=['%f','%f','%f']",
-    //             msg->pose.pose.position.x, msg->pose.pose.position.y,
-    //             msg->pose.pose.position.z);
-    check_reached_goal(this->goal3_, msg->pose.pose.position, "box_bot3");
+    this->box_bot_3_reached_goal =
+        check_reached_goal(this->goal3_, msg->pose.pose.position, "box_bot3");
   }
 
   void timer_callback() {
     RCLCPP_INFO(this->get_logger(), "Wating...TIMER CALLBACK");
+    // Check if someone has reached the goal
+    if (this->box_bot_1_reached_goal) {
+      std_msgs::msg::String message;
+      message.data =
+          "BOX BOT 1 REACHED GOAL =" + std::to_string(this->goal1_.x) + "," +
+          std::to_string(this->goal1_.y);
+      RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
+      this->publisher1_->publish(message);
+    }
+
+    if (this->box_bot_2_reached_goal) {
+      std_msgs::msg::String message;
+      message.data =
+          "BOX BOT 2 REACHED GOAL =" + std::to_string(this->goal2_.x) + "," +
+          std::to_string(this->goal2_.y);
+      RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
+      this->publisher2_->publish(message);
+    }
+
+    if (this->box_bot_3_reached_goal) {
+      std_msgs::msg::String message;
+      message.data =
+          "BOX BOT 3 REACHED GOAL =" + std::to_string(this->goal3_.x) + "," +
+          std::to_string(this->goal3_.y);
+      RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
+      this->publisher3_->publish(message);
+    }
+
     sleep(this->wait_time);
     RCLCPP_INFO(this->get_logger(), "End TIMER CALLBACK");
   }
@@ -142,6 +173,14 @@ private:
   geometry_msgs::msg::Point goal1_;
   geometry_msgs::msg::Point goal2_;
   geometry_msgs::msg::Point goal3_;
+
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher1_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher2_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher3_;
+
+  bool box_bot_1_reached_goal = false;
+  bool box_bot_2_reached_goal = false;
+  bool box_bot_3_reached_goal = false;
 };
 
 int main(int argc, char *argv[]) {
