@@ -43,34 +43,28 @@ int32_t main(const int32_t argc, char **const argv) {
       if (sub1_has_data) {
         std_msgs::msg::String topic_msg;
         rclcpp::MessageInfo msg_info;
-        std::string handled_data;
 
         sub1->take(topic_msg, msg_info);
         RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
                     topic_msg.data.c_str());
-        handled_data.append(topic_msg.data);
       }
 
       if (sub2_has_data) {
         std_msgs::msg::String topic_msg;
         rclcpp::MessageInfo msg_info;
-        std::string handled_data;
 
         sub2->take(topic_msg, msg_info);
         RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
                     topic_msg.data.c_str());
-        handled_data.append(topic_msg.data);
       }
 
       if (sub3_has_data) {
         std_msgs::msg::String topic_msg;
         rclcpp::MessageInfo msg_info;
-        std::string handled_data;
 
         sub3->take(topic_msg, msg_info);
         RCLCPP_INFO(node->get_logger(), "I heard: '%s'",
                     topic_msg.data.c_str());
-        handled_data.append(topic_msg.data);
       }
 
     } else if (wait_result.kind() == rclcpp::WaitResultKind::Timeout) {
