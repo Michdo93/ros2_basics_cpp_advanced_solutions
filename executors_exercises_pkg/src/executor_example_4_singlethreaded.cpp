@@ -57,15 +57,16 @@ int main(int argc, char *argv[]) {
   RCLCPP_INFO(odom_subs_node->get_logger(), "odom_subs_node INFO...");
   RCLCPP_INFO(slow_timer_node->get_logger(), "slow_timer_node INFO...");
 
-  // Start and spin executor SingleThreadded
-  //   rclcpp::spin(node);
-
   // Same code but in steps
-  rclcpp::executors::StaticSingleThreadedExecutor executor;
-  rclcpp::executors::StaticSingleThreadedExecutor executor2;
+  rclcpp::executors::SingleThreadedExecutor executor;
+  rclcpp::executors::SingleThreadedExecutor executor2;
   executor.add_node(odom_subs_node);
   executor2.add_node(slow_timer_node);
-  executor.spin();
+
+  while (rclcpp::ok()) {
+    executor.spin_once(50ms);
+    executor2.spin_once(50ms);
+  }
 
   // Shutdown and exit.
   rclcpp::shutdown();
