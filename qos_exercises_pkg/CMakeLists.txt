@@ -20,10 +20,14 @@ endif()
 add_executable(simple_qos_example_1_node src/simple_qos_example_1.cpp)
 ament_target_dependencies(simple_qos_example_1_node rclcpp std_msgs)
 
+add_executable(simple_qos_example_2_node src/simple_qos_example_2.cpp)
+ament_target_dependencies(simple_qos_example_2_node rclcpp std_msgs)
+
 
 # Install 
 install(TARGETS
 simple_qos_example_1_node
+simple_qos_example_2_node
    DESTINATION lib/${PROJECT_NAME}
  )
 

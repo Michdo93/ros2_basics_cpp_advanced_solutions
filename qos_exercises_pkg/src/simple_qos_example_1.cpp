@@ -75,7 +75,10 @@ private:
 
     auto now_time = this->get_clock()->now();
 
-    rclcpp::Duration delta = time_obj - time_obj;
+    rclcpp::Duration delta = now_time - time_obj;
+
+    RCLCPP_INFO(this->get_logger(), "Delta Sec=%f, NANOSEC=%ld",
+                delta.seconds(), delta.nanoseconds());
   }
 
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
