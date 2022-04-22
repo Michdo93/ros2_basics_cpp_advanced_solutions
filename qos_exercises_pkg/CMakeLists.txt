@@ -17,13 +17,13 @@ if(BUILD_TESTING)
 endif()
 
 # Build
-add_executable(simple_qos_example1_node src/simple_qos_example1.cpp)
-ament_target_dependencies(simple_qos_example1_node rclcpp std_msgs)
+add_executable(simple_qos_example_1_node src/simple_qos_example_1.cpp)
+ament_target_dependencies(simple_qos_example_1_node rclcpp std_msgs)
 
 
 # Install 
 install(TARGETS
-simple_qos_example1_node
+simple_qos_example_1_node
    DESTINATION lib/${PROJECT_NAME}
  )
 
